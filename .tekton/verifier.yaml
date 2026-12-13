@@ -1,0 +1,23 @@
+# Essai de la sortie de brouillon (devops/tekton, triggers/) : pipeline minimale nommée "verifier".
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: verifier
+  annotations:
+    pipelinesascode.tekton.dev/on-event: "[pull_request]"
+    pipelinesascode.tekton.dev/on-target-branch: "[main]"
+    pipelinesascode.tekton.dev/max-keep-runs: "5"
+spec:
+  pipelineSpec:
+    tasks:
+      - name: verifier
+        taskSpec:
+          steps:
+            - name: verifier
+              image: registry.sty.ovh/dockerhub/library/alpine:3.20
+              computeResources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {memory: 64Mi}
+              script: |
+                #!/bin/sh
+                echo ok
